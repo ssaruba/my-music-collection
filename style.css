@@ -55,18 +55,23 @@ nav svg { width: 19px }
 .channel svg { width: 22px }
 .channel span:last-child svg { width: 15px; margin-left: -5px }
 
-/* Sleeve, disc and the static field of light behind them */
+/* Light through the slats of a studio window, tinted by each sleeve. */
 .atmosphere {
+  --light: color-mix(in srgb, var(--tint) 78%, #fff0c4);
   position: relative;
   isolation: isolate;
   border-bottom: 1px solid var(--line);
-  background: radial-gradient(ellipse 52% 96% at 73% 48%, color-mix(in srgb, var(--tint) 36%, #130d0a), transparent),
-              linear-gradient(110deg,#111011,#140f0c 65%,#0e0d0e);
+  background: #111011;
 }
 .atmosphere::before {
   content: ""; position: absolute; inset: 0; z-index: -1;
-  background: url(field.webp) center / 100% 100% no-repeat;
-  mix-blend-mode: screen;
+  background:
+    linear-gradient(90deg, #111011 2%, #111011ee 22%, transparent 64%),
+    linear-gradient(0deg, #0d0c0dc9, transparent 37%, #09090919),
+    linear-gradient(121deg, transparent 38%, #100e0e70 39% 42%, transparent 43% 46%,
+      #100e0e91 47% 48%, transparent 49% 56%, #100e0eaa 57% 60%,
+      transparent 61% 76%, #100e0e96 77% 79%, transparent 80% 85%, #100e0ea6 86%),
+    radial-gradient(ellipse 44% 125% at 73% 6%, var(--light), color-mix(in srgb, var(--tint) 43%, #151115) 56%, #111011 100%);
 }
 .stage {
   display: grid;
@@ -86,9 +91,10 @@ h1,h2,h3,.song { overflow-wrap: anywhere; text-wrap: balance }
 h1 { margin: 21px 0 0 -.044em; font-size: clamp(40px, 4.65vw, 78px); font-weight: 760; line-height: 1.02; letter-spacing: -.066em }
 h1.short { font-size: clamp(88px, 8.15vw, 134px); line-height: .94; letter-spacing: -.052em; font-weight: 800 }
 .subtitle { margin-top: 5px; font-size: clamp(24px, 2.38vw, 42px); font-weight: 530; line-height: 1.16; letter-spacing: -.044em }
-.facts { color: #c3bfbd; font-size: 15px; gap: 5px 12px; flex-wrap: wrap; margin-top: 17px }
-.facts span { display: inline-flex; align-items: center }
-.facts span + span::before { content: ""; width: 3px; height: 3px; background: #aba5a2; border-radius: 50%; margin-right: 12px }
+.facts { color: #cfcac7; font-size: 15px; gap: 5px 0; flex-wrap: wrap; margin-top: 17px; overflow: hidden }
+.facts span { display: inline-flex; align-items: center; gap: .55em }
+.facts i { color: #b7aaa3; font: bold 1em var(--mono) }
+.facts span + span::before { content: ""; height: .9em; border-left: 1px solid #ffffff42; margin-left: .85em; margin-right: .3em }
 .intro .facts span:first-child,.album-info .facts span:first-child { color: var(--ink); font-weight: 650 }
 .actions { gap: 14px; margin-top: 30px }
 .pill { width: fit-content; height: 49px; justify-content: center; padding-inline: 24px; gap: 10px; font-size: 15px; font-weight: 650; border-radius: 30px; border: 1px solid #ffffff54; background: #15151566 }
@@ -104,7 +110,7 @@ h1.short { font-size: clamp(88px, 8.15vw, 134px); line-height: .94; letter-spaci
 .sleeve {
   grid-area: 1 / 2 / 3 / 3; width: min(64%, 388px); aspect-ratio: 1;
   position: relative; margin-left: 6%; margin-bottom: 2%;
-  filter: drop-shadow(2px 18px 19px #000a);
+  box-shadow: -8px 18px 25px #0008;
 }
 .sleeve img { width: 100%; height: 100%; position: absolute; border-radius: 3px; box-shadow: 0 0 0 1px #ffffff38, 6px 4px 14px #000a }
 .disc {
@@ -113,16 +119,24 @@ h1.short { font-size: clamp(88px, 8.15vw, 134px); line-height: .94; letter-spaci
   background:
     repeating-radial-gradient(circle, #0000 0 1px, #0007 1.5px 2px, #ffffff15 2.4px 2.9px, #0000 3.2px 4px),
     conic-gradient(from 6deg,#111,#3b3330 29deg,#191717 47deg,#060606 80deg,#161515 100deg,#474340 124deg,#161414 144deg,#070707 183deg,#2c2927 222deg,#111 298deg,#222 335deg,#111);
-  box-shadow: inset 0 0 0 4px #0f0f0f, inset 0 0 0 5px #ffffff40, 0 0 0 1px #ffffff45;
+  box-shadow: inset 0 0 0 4px #0f0f0f, inset 0 0 0 5px #ffffff40, 0 0 0 1px #ffffff45, 0 16px 24px #0007;
   transition: transform .5s ease;
+  animation: slide-out .95s cubic-bezier(.2,.72,.24,1);
 }
+@keyframes slide-out {
+  from { transform: translateX(-48%) rotate(-24deg) }
+}
+@keyframes turn { to { transform: rotate(1turn) } }
 .disc::before { content: ""; position: absolute; inset: 10%; border-radius: inherit; box-shadow: 0 0 0 1px #000c,0 0 0 2px #fff1,inset 0 0 0 11px #0001,inset 0 0 0 20px #0002 }
-.disc div {
+.disc .label {
   position: absolute; inset: 33%; border-radius: inherit; border: 2px solid #090909;
   background: radial-gradient(circle,#080707 4%,#0004 5%,transparent 6% 37%,#0005 38%, transparent 39% 63%, #0005 64%,transparent 65%), var(--tint);
   box-shadow: 0 0 0 13px #090909,0 0 0 14px #ffffff2a;
+  animation: turn 12s linear infinite paused;
 }
-.disc div::after { content: "33 ⅓"; position: absolute; right: 7%; top: 48%; font: bold clamp(6px,.55vw,10px) var(--mono); color: black }
+.spinning .disc .label { animation-play-state: running }
+.label::before { content: "A"; position: absolute; top: 10%; width: 100%; text-align: center; font: bold clamp(8px,1vw,15px) var(--mono); color: #130e0c }
+.label::after { content: "33 ⅓"; position: absolute; right: 7%; top: 48%; font: bold clamp(6px,.55vw,10px) var(--mono); color: #130e0c }
 
 /* Collection */
 .shelf { padding-top: 36px }
@@ -142,9 +156,9 @@ article a { display: block; border-radius: 9px }
 article img { width: 100%; aspect-ratio: 1; border-radius: 9px; border: 1px solid #ffffff21; transition: filter .2s }
 article h3 { font-weight: 650; font-size: 18px; line-height: 1.28; letter-spacing: -.03em }
 .grid h3 { margin-top: 15px }
-article .facts { margin-top: 6px; font-size: 14px; color: var(--dim); gap: 3px 8px }
-article .facts span + span::before { margin-right: 8px }
-.grid .facts span:not(:nth-last-child(-n+2)),.grid .facts span:nth-last-child(2)::before { display: none }
+article .facts { margin-top: 6px; font-size: 14px; color: var(--dim); gap: 3px 0 }
+.grid .facts span { gap: .32em }
+.grid .facts span + span::before { margin-left: .45em; margin-right: .13em }
 .quick { position: absolute; right: 12px; background: var(--accent); color: black; width: 44px; height: 44px; box-shadow: 0 4px 14px #0005 }
 .grid .quick { top: 0; margin-top: calc(100% - 56px); opacity: 0; transition: opacity .2s }
 .grid article:hover .quick,.quick:focus-visible { opacity: 1 }
@@ -256,8 +270,10 @@ dialog::backdrop { background: #000a }
   :root { --gap: 4.5vw }
   .bar { height: 70px }
   .sleeve { width: 65%; margin-left: 2% }
-  .facts { font-size: 14px; gap: 5px 8px }
-  .facts span + span::before { margin-right: 8px }
+  .facts { font-size: 14px }
+  .intro .facts,.album-info .facts,.list .facts { flex-direction: column; align-items: start }
+  .facts span + span::before { display: none }
+  .grid .facts { column-gap: .6em }
   .stage { min-height: 400px }
   .cards.grid { grid-template-columns: repeat(4,minmax(0,1fr)) }
   .dock { gap: 10px }
@@ -273,8 +289,6 @@ dialog::backdrop { background: #000a }
   .brand { font-size: 20px; gap: 8px }
   .brand img { width: 36px }
   .cards.grid { grid-template-columns: repeat(3,minmax(0,1fr)) }
-  .intro .facts { max-width: 320px }
-  .intro .facts span:nth-child(3):not(:last-child) { display:none }
   .pill { font-size: 14px; padding-inline: 18px; height: 46px }
   .extras .volume { display: none }
   .dock { grid-template-columns: 1fr 44% 1fr }
@@ -294,16 +308,14 @@ dialog::backdrop { background: #000a }
   .stage { display: flex; flex-direction: column; padding: 28px 0 32px; text-align: center; position: relative; --size: min(48vw,248px) }
   .sleeve { order: -1; width: var(--size); margin: 0 calc(var(--size) * .48) 24px 0 }
   .intro { padding: 0; width: 100% }
-  .feature::before { background-size: auto 68%; background-position: 70% top; mask-image: linear-gradient(#000 35%,transparent 68%) }
-  .atmosphere { background: radial-gradient(ellipse at 55% 22%,color-mix(in srgb,var(--tint) 42%,#100e0d),transparent 60%),#131112 }
+  .atmosphere::before { background-size: 162% 100%; background-position: right top; bottom: 38%; mask-image: linear-gradient(#000 40%,transparent 100%) }
   .eyebrow { font-size: 11px; gap: 9px; justify-content: center }
   .eyebrow::after,.eyebrow::before { content:""; width: 20px; background: currentColor; height: 1px }
   #listening .eyebrow::after { display:none }
   h1 { font-size: clamp(32px,8vw,48px); margin: 13px 0 0; letter-spacing: -.055em }
   h1.short { font-size: 62px }
   .subtitle { font-size: clamp(21px,5.3vw,28px); margin-top: 5px }
-  .intro .facts,.facts { max-width: none; justify-content: center; font-size: 13px; margin-top: 12px }
-  .intro .facts span:nth-child(3):not(:last-child) { display: inline-flex }
+  .intro .facts,.album-info .facts { align-items: center; font-size: 13px; margin-top: 12px }
   .actions { justify-content: center; margin-top: 21px; gap: 10px }
   .pill { padding-inline: 17px; gap: 6px }
   .pager { position: absolute; width: 100%; top: calc(6px + var(--size) / 2); justify-content: space-between; margin: 0; font-size: 0; pointer-events: none }
@@ -323,7 +335,7 @@ dialog::backdrop { background: #000a }
   .list article a { gap: 12px; padding-right: 52px }
   .list .quick { right: 0 }
   .detail { padding: 4px 0 28px }
-  .detail::before { opacity: .2 }
+  .detail::before { opacity: .5 }
   .back { margin: 4px 0 }
   .album-info { display: block; text-align: center }
   .album-info img { margin: 0 auto 21px; width: min(54vw, 26svh, 240px) }
@@ -359,20 +371,14 @@ dialog::backdrop { background: #000a }
 }
 @media (max-width:480px) {
   h2 small { display:none }
-  .facts.continuous { row-gap: 3px }
-  .facts.continuous::after { content: ""; flex-basis: 100%; order: 1 }
-  .facts.continuous span:nth-child(n+3) { order: 2 }
-  .facts.continuous span:nth-child(3)::before { display: none }
-  .intro .facts.continuous span:nth-child(3):not(:last-child) { display:inline-flex }
-  .intro .facts { gap: 4px 6px }
-  .intro .facts span + span::before { margin-right: 6px }
+  .grid .facts { flex-direction: column; align-items: start }
+  .list .facts span { gap: .3em; flex-wrap: wrap }
   .dock .extras { display:none }
 }
 @media (max-width:375px) {
   .pill { font-size: 13px; padding-inline: 12px }
   .brand { font-size: 17px }
   .brand img { width: 30px }
-  .intro .facts span:nth-child(3):not(:last-child) { display:none }
 }
 @media (max-width:740px) and (max-height:700px) {
   .stage { --size: min(46vw, 26svh); padding: 18px 0 24px }

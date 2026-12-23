@@ -61,7 +61,8 @@ export const releases = [
   {
     id: "gpr", title: "GPR - a Game Played in Reverse: Official Soundtrack",
     short: "GPR", subtitle: "a Game Played in Reverse", type: "Official Soundtrack",
-    artist: "selfwave", folder: "GPR", cover: "GPR Soundtrack Cover.png", tint: "#f06428",
+    artist: "selfwave", period: "2025–2026",
+    folder: "GPR", cover: "GPR Soundtrack Cover.png", tint: "#f06428",
     description: "The official soundtrack for the game GPR: A Game Played in Reverse.",
     tracks: [
       ["GPR - emehT niaM", "GPR - emehT niaM.mp3", 208.013],
@@ -78,7 +79,7 @@ export const releases = [
   },
   continuous,
   {
-    id: "electric", title: "Electric Emotions", artist: "SelfWave",
+    id: "electric", title: "Electric Emotions", artist: "SelfWave", period: "2019–2021",
     folder: "Electric Emotions", cover: "ELECTRIC EMOTIONS - COVER.png", tint: "#e34c68",
     tracks: [
       ["Diva Dreams (Intro)", "Diva Dreams (Intro).mp3", 104.255],
@@ -102,7 +103,7 @@ export const releases = [
     ],
   },
   {
-    id: "pc", title: "PC",
+    id: "pc", title: "PC", period: "2022",
     folder: "PC", cover: "PC - COVER.png", tint: "#478df8",
     tracks: [
       ["PC", "PC.mp3", 240.013],
@@ -112,7 +113,7 @@ export const releases = [
     ],
   },
   {
-    id: "cute", title: "cute little world",
+    id: "cute", title: "cute little world", period: "2019",
     folder: "cute little world", cover: "CUTE LITTLE WORLD - COVER.png", tint: "#aa4ad0",
     tracks: [
       ["cute little world", "cute little world.mp3", 328.019],
@@ -120,7 +121,7 @@ export const releases = [
     ],
   },
   {
-    id: "creations", title: "Creations", artist: "Sam Saruba",
+    id: "creations", title: "Creations", artist: "Sam Saruba", period: "2018–2019",
     folder: "Creations", cover: "CREATIONS - COVER.jpg", tint: "#ed9956",
     tracks: [
       ["Pale Blue Dot (Intro)", "Pale Blue Dot (Intro).flac", 195.884],
@@ -150,7 +151,7 @@ export const releases = [
     ],
   },
   {
-    id: "home", title: "HOME IS WHERE THE DUST IS",
+    id: "home", title: "HOME IS WHERE THE DUST IS", period: "2024",
     folder: "HOME IS WHERE THE DUST IS", cover: "HOME IS WHERE THE DUST IS - COVER.png", tint: "#6950f2",
     tracks: [
       ["I DON'T WANNA RUIN IT", "i don't wanna ruin it.mp3", 95.138],
@@ -184,7 +185,7 @@ export const releases = [
     ],
   },
   {
-    id: "christmas", title: "Christmas",
+    id: "christmas", title: "Christmas", period: "2019–2022",
     folder: "Christmas", cover: "CHRISTMAS - COVER.jpg", tint: "#ce693e",
     tracks: [
       ["Merry Christmas", "merry christmas.mp3", 126.384],

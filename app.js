@@ -19,12 +19,14 @@ let viewed;
 let dragging;
 let noticeTimer;
 
-function facts(a) {
+function facts(a, compact = false) {
   const tenths = Math.round(a.total * 10);
   const runtime = a.master ? clock(Math.floor(tenths / 10)) + "." + tenths % 10 : clock(a.total);
-  return [a.artist, a.period, a.type, a.master && a.chapters.length + " chapters",
-    a.tracks.length + (a.tracks.length === 1 ? " track" : " tracks"), runtime]
-    .filter(Boolean).map(s => `<span>${escape(s)}</span>`).join("");
+  const credit = [!compact && a.artist, a.period].filter(Boolean);
+  const info = [!compact && a.type, !compact && a.master && a.chapters.length + " chapters",
+    a.tracks.length + (a.tracks.length === 1 ? " track" : " tracks"), runtime].filter(Boolean);
+  const group = items => `<span>${items.map(escape).join(" <i>·</i> ")}</span>`;
+  return (credit.length ? group(credit) : "") + group(info);
 }
 
 function title(a) {
@@ -44,11 +46,11 @@ function feature() {
     <div class="intro">
       <div class="eyebrow">Featured album</div>
       ${title(a)}
-      <div class="facts${a.master ? " continuous" : ""}">${facts(a)}</div>
+      <div class="facts">${facts(a)}</div>
       <div class="actions">${startButton(a)}<a class="pill" href="#${a.id}">View album ${icon("arrow")}</a></div>
     </div>
     <a class="sleeve" href="#${a.id}" aria-label="View ${escape(a.title)}">
-      <div class="disc"><div></div></div>
+      <div class="disc" aria-hidden="true"><div class="label"></div></div>
       <img src="${a.cover}" fetchpriority="high" alt="">
     </a>
     <div class="pager">
@@ -58,6 +60,19 @@ function feature() {
       <i style="--pct:${100 * (featured + 1) / albums.length}%"></i><b>${pad(albums.length)}</b>
     </div>
   </div>`;
+  syncRecord();
+}
+
+// Only the small paper label rotates. Stop when the artwork isn't visible.
+let inView = false;
+const observer = new IntersectionObserver(([entry]) => {
+  inView = entry.isIntersecting;
+  syncRecord();
+});
+function syncRecord() {
+  const spinning = inView && !document.hidden && !listening.open && player.playing &&
+    !player.message && player.album === albums[featured];
+  $(".feature")?.classList.toggle("spinning", spinning);
 }
 
 function collection() {
@@ -75,6 +90,7 @@ function collection() {
       <div class="results"></div>
     </section>`;
   feature();
+  observer.observe($(".feature"));
   $(".search input").oninput = filter;
   filter();
 }
@@ -89,7 +105,7 @@ function filter() {
     <article>
       <a href="#${a.id}">
         <img loading="lazy" decoding="async" src="${a.cover}" alt="">
-        <div><h3>${escape(a.title)}</h3><div class="facts">${facts(a)}</div></div>
+        <div><h3>${escape(a.title)}</h3><div class="facts">${facts(a, layout === "grid")}</div></div>
       </a>
       <button class="icon quick" data-action="album" data-album="${a.id}" aria-label="Play ${escape(a.title)}">${icon("play")}</button>
     </article>`).join("");
@@ -109,6 +125,8 @@ function row(a, index, showAlbum = false) {
 }
 
 function details(a) {
+  observer.disconnect();
+  inView = false;
   main.innerHTML = `<section class="detail atmosphere" style="--tint:${a.tint}">
     <div class="wrap">
       <a class="back" href="#collection">${icon("left")}Collection</a>
@@ -117,7 +135,7 @@ function details(a) {
         <div>
           <div class="eyebrow">${a.master ? "Continuous album" : "Album"}</div>
           ${title(a)}
-          <div class="facts${a.master ? " continuous" : ""}">${facts(a)}</div>
+          <div class="facts">${facts(a)}</div>
           ${a.description ? '<p class="description">' + escape(a.description) + '</p>' : ''}
           <div class="actions">${startButton(a)}${button("link", "link", "Copy album link", "copy")}</div>
         </div>
@@ -226,6 +244,7 @@ function label(el, text, symbol) {
 
 function render() {
   const { album, track, playing, audio, shuffle, repeat } = player;
+  syncRecord();
   for (const img of all(".art")) if (img.getAttribute("src") !== album.cover) img.src = album.cover;
   for (const el of all(".song")) el.textContent = track.title;
   for (const el of all(".artist")) el.textContent = track.artist || album.artist || album.title;
@@ -279,9 +298,18 @@ function paint(el) {
 }
 
 function progress() {
-  for (const el of all("[data-range=track]")) setRange(el, player.elapsed, player.length);
-  if (player.album.master) setRange($("[data-range=album]"), player.time, player.album.total);
+  if (document.hidden) return;
+  const panel = listening.open ? listening : $(".dock");
+  setRange(panel.querySelector("[data-range=track]"), player.elapsed, player.length);
+  if (listening.open && player.album.master) setRange($("[data-range=album]"), player.time, player.album.total);
 }
+
+function refreshView() {
+  syncRecord();
+  progress();
+}
+document.addEventListener("visibilitychange", refreshView);
+listening.addEventListener("close", refreshView);
 
 function notice(text) {
   clearTimeout(noticeTimer);
@@ -349,7 +377,7 @@ document.addEventListener("click", async event => {
       $("#queue [aria-current]")?.scrollIntoView({ block: "center" });
       break;
     case "close": queue.close(); break;
-    case "expand": listening.showModal(); break;
+    case "expand": listening.showModal(); refreshView(); break;
     case "collapse": listening.close(); break;
   }
 });
