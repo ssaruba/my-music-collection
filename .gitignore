@@ -1,0 +1,12 @@
+# Local masters and studio exports. Only the continuous web encode goes to Pages.
+/destroy&create/*.mp3
+!/destroy&create/*-web.mp3
+/destroy&create/*.wav
+/GPR/*.wav
+/GPR/VHS Versions/
+/GPR/ECG.mp3
+/GPR/Her.mp3
+/GPR/Her + ECG SFX.mp3
+*.asd
+node_modules/
+.test/
