@@ -35,6 +35,10 @@ const assert = require("node:assert/strict");
     assert.equal(requests.length, 0);
     assert.equal(await page.locator("audio").count(), 1);
     const catalog = await page.evaluate(async () => (await import("./catalog.js")).albums);
+    const continuous = catalog.find(a => a.master);
+    const longestTitle = continuous.tracks.reduce((best, track, i) =>
+      track.title.length > continuous.tracks[best].title.length ? i : best, 0);
+    const lastStart = continuous.tracks.at(-1).start;
     for (const a of catalog) {
       await visit(a.id);
       if (a.master) continue;
@@ -79,8 +83,8 @@ const assert = require("node:assert/strict");
       el.dispatchEvent(new Event("input", { bubbles: true }));
     });
     console.log("Transport, auto advance, pause, navigation, queue and shuffle passed");
-    await jump(28);
-    await playing(3314);
+    await jump(longestTitle);
+    await playing(continuous.tracks[longestTitle].start);
     assert(await page.evaluate(() => sound.volume < .61));
     await page.waitForFunction(() => Math.abs(sound.volume - .61) < .001);
     assert(await page.locator(".dock [data-action=shuffle]").isDisabled());
@@ -135,11 +139,11 @@ const assert = require("node:assert/strict");
     await control("next");
     await playing(377);
     await click(".mini");
-    await scrub(3919, "album");
-    await playing(3919);
+    await scrub(lastStart, "album");
+    await playing(lastStart);
     await click("[data-action=collapse]");
     await control("repeat");
-    await scrub(235.5);
+    await scrub(continuous.total - lastStart - .5);
     await playing();
     await control("repeat");
     await scrub(91.7);
@@ -169,8 +173,8 @@ const assert = require("node:assert/strict");
     console.log("All natural track boundaries passed");
     for (const [width,height] of [[320,568],[375,667],[390,844],[412,915],[768,1024],[1024,768],[1366,768]]) {
       await page.setViewportSize({width,height});
-      await jump(28);
-      await playing(3314);
+      await jump(longestTitle);
+      await playing(continuous.tracks[longestTitle].start);
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await click(".mini");
       assert(await page.evaluate(() => {

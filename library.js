@@ -1,8 +1,8 @@
 // Times accept mm:ss.sss or hh:mm:ss.sss. Keep the ID stable across masters.
 export const continuous = {
-  id: "destroy-create", title: "Destroy&Create", artist: "Sam Saruba", period: "2020–2026",
+  id: "destroy-create", title: "Destroy&Create", artist: "Sam Saruba", period: "2026",
   folder: "destroy&create", cover: "Destroy&Create_COVER.PNG", tint: "#dd883e",
-  master: "rc03-web.mp3", end: "01:09:14.790", fade: 1.5,
+  master: "rc04-web.mp3", end: "01:12:13.976", fade: 1.5,
   description: "destroy&create is a continuous album assembled from songs, unfinished recordings and memories made across several years. It gradually breaks itself apart and tries to find its way home.",
   chapters: [
     ["I. Introversion", [
@@ -23,7 +23,7 @@ export const continuous = {
     ["III. Memory Lossless", [
       ["18:42", "Fallingapart"],
       ["19:37", "Memories"],
-      ["21:48", "Ripples"],
+      ["22:36", "Ripples"],
       ["25:45", "How it feels when I'm falling"],
       ["27:35", "Starlit sky"],
       ["28:58", "Intermission III: Schoolyard"],
@@ -32,26 +32,28 @@ export const continuous = {
     ]],
     ["IV. Social Distortion", [
       ["34:18", "Acid rain"],
-      ["36:18", "Be"],
+      ["36:18", "Intermission IV: Spare parts"],
+      ["36:42", "Be"],
       ["38:09", "You"],
       ["39:45", "Party"],
+      ["41:20", "One of a kind"],
     ]],
     ["V. Destroy the Silence", [
-      ["41:18", "Intermission IV: Chewed tape"],
-      ["43:44", "Tornado siren"],
-      ["47:36", "I see you"],
-      ["50:34", "Intermission V: Self-destruct"],
-      ["53:01", "Destroy"],
-      ["55:14", "This fleeting sensation of comfort before you die"],
+      ["44:29", "Intermission V: Chewed tape"],
+      ["46:55", "Tornado siren"],
+      ["50:47", "I See You"],
+      ["53:45", "Intermission VI: Countdown"],
+      ["56:12", "Destroy"],
+      ["58:38", "This fleeting sensation of comfort before you die"],
     ]],
     ["VI. We'll Be Home in the Morning", [
-      ["58:08", "Only tonight"],
-      ["01:00:05", "Intermission VI: Half awake"],
-      ["01:01:24", "Oberföhring"],
-      ["01:03:43", "Homesick"],
+      ["01:01:19", "Only tonight"],
+      ["01:03:30", "Intermission VII: Half awake"],
+      ["01:04:22", "Oberföhring"],
+      ["01:06:55", "Homesick"],
     ]],
     ["VII. Creation's End", [
-      ["01:05:19", "Weird"],
+      ["01:08:17", "Weird"],
     ]],
   ],
 };
@@ -61,7 +63,7 @@ export const releases = [
   {
     id: "gpr", title: "GPR - a Game Played in Reverse: Official Soundtrack",
     short: "GPR", subtitle: "a Game Played in Reverse", type: "Official Soundtrack",
-    artist: "selfwave", period: "2025–2026",
+    artist: "selfwave", period: "2026",
     folder: "GPR", cover: "GPR Soundtrack Cover.png", tint: "#f06428",
     description: "The official soundtrack for the game GPR: A Game Played in Reverse.",
     tracks: [
@@ -79,7 +81,7 @@ export const releases = [
   },
   continuous,
   {
-    id: "electric", title: "Electric Emotions", artist: "SelfWave", period: "2019–2021",
+    id: "electric", title: "Electric Emotions", artist: "SelfWave", period: "2021",
     folder: "Electric Emotions", cover: "ELECTRIC EMOTIONS - COVER.png", tint: "#e34c68",
     tracks: [
       ["Diva Dreams (Intro)", "Diva Dreams (Intro).mp3", 104.255],
@@ -121,7 +123,7 @@ export const releases = [
     ],
   },
   {
-    id: "creations", title: "Creations", artist: "Sam Saruba", period: "2018–2019",
+    id: "creations", title: "Creations", artist: "Sam Saruba", period: "2019",
     folder: "Creations", cover: "CREATIONS - COVER.jpg", tint: "#ed9956",
     tracks: [
       ["Pale Blue Dot (Intro)", "Pale Blue Dot (Intro).flac", 195.884],
@@ -185,7 +187,7 @@ export const releases = [
     ],
   },
   {
-    id: "christmas", title: "Christmas", period: "2019–2022",
+    id: "christmas", title: "Christmas", period: "2022",
     folder: "Christmas", cover: "CHRISTMAS - COVER.jpg", tint: "#ce693e",
     tracks: [
       ["Merry Christmas", "merry christmas.mp3", 126.384],

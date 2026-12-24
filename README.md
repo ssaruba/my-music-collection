@@ -33,7 +33,7 @@ Open [the local collection](http://127.0.0.1:8765/my-music-collection/) or [Dest
 
 1. Put the cover and web audio files in one album folder. Keep source masters and alternate mixes outside Git.
 2. In [library.js](library.js), copy a conventional album entry such as `christmas` into `releases`. The array controls the carousel and collection order.
-3. Give the album a permanent lowercase `id` using letters, numbers and hyphens. Set `title`, `folder`, `cover` and a six-digit `tint`. Optional fields include `artist`, `period` and `description`.
+3. Give the album a permanent lowercase `id` using letters, numbers and hyphens. Set `title`, `folder`, `cover` and a six-digit `tint`. Optional fields include `artist`, `period` and `description`. For `period`, use the latest year as a four-digit string or omit it if unknown.
 4. Enter the tracks in playback order. Each row contains the title, exact filename, duration in seconds and an optional artist override.
 
 ```js

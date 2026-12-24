@@ -48,21 +48,22 @@ class Media extends EventTarget {
 const media = new Media();
 const player = new Player(media, album);
 assert.equal(player.canAdjust, false);
-player.select(album, 32);
+const last = album.tracks.length - 1;
+player.select(album, last - 1);
 media.metadata();
 assert.deepEqual(media.writes, [], "Seeking during loadedmetadata poisons the simulated decoder");
 media.ready(10);
 media.emit("playing");
 media.emit("timeupdate");
 assert.equal(media.muted, true);
-assert.equal(player.index, 32);
+assert.equal(player.index, last - 1);
 assert.deepEqual(media.writes, []);
 player.step(1);
 media.ready();
-assert.deepEqual(media.writes, [album.tracks[33].start]);
+assert.deepEqual(media.writes, [album.tracks[last].start]);
 media.land();
 assert.equal(media.muted, false);
-assert.equal(player.index, 33);
+assert.equal(player.index, last);
 assert.equal(player.pending, null);
 
 media.drop = true;

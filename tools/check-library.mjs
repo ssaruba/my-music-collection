@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { statSync } from "node:fs";
-import { albums, atTime, duration } from "../catalog.js";
+import { albums, atTime, clock, duration } from "../catalog.js";
 
 const paths = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"],
   { encoding: "utf8" }).split("\0").filter(Boolean);
@@ -24,11 +24,13 @@ assert.deepEqual(albums[0].tracks.map(t => t.title), [
   "The Drowned Machine", "Down to Bone", "Her", "Reprise",
 ]);
 assert.equal(albums[1].chapters.length, 7);
-assert.equal(albums[1].tracks.length, 34);
+assert.equal(albums[1].tracks.length, 36);
 const audio = new Set();
 let count = 0;
 for (const a of albums) {
   assert.match(a.id, /^[a-z0-9-]+$/);
+  if (a.period) assert.match(a.period, /^\d{4}$/, "Use the latest year for " + a.id);
+  assert.match(clock(a.total), /^\d+(:\d{2}){1,2}$/, "Show album duration in whole seconds");
   assert(files.has(decodeURIComponent(a.cover)), "Missing cover: " + a.cover);
   assert(a.tracks.length && a.tracks[0].start === 0);
   let length = 0;
