@@ -77,7 +77,11 @@ nav svg { width: 19px }
   background: var(--scene, radial-gradient(ellipse at 70% 40%,var(--tint),transparent 80%)) 54% center / cover no-repeat;
   mask-image: linear-gradient(90deg,#0002 0%, #0003 20%, #0004 37%,#000 55%);
 }
-.feature { touch-action: pan-y pinch-zoom }
+.feature, .sleeve, .sleeve img, .disc, .intro .facts {
+  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
+}
+.sleeve, .sleeve img { -webkit-user-drag: none }
 .feature h1,.intro .facts,.intro .subtitle { text-shadow: 0 1px 9px #0e090aae }
 .feature h1 { color: var(--paper, var(--ink)) }
 .browsing .intro,.browsing .sleeve { animation: arrive .48s cubic-bezier(.15,.7,.25,1) }

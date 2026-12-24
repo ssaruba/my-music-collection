@@ -72,36 +72,71 @@ function browse(delta) {
   feature(Math.sign(delta));
 }
 
-// Keep native vertical scrolling and link taps. Only take over a horizontal drag.
+// Prefer the native touch sequence when available. It stays on the original
+// target even if the browser cancels pointer delivery during a swipe.
 function enableSwipe(box) {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let start, suppressClick = false;
-  box.onpointerdown = e => {
-    if (!e.isPrimary || e.button !== 0) return;
-    suppressClick = false;
-    start = null;
-    if (e.target.closest(".actions, .pager")) return;
-    start = { id: e.pointerId, x: e.clientX, y: e.clientY };
-  };
-  box.onpointermove = e => {
-    if (start?.id !== e.pointerId) return;
-    const dx = e.clientX - start.x;
-    if (!suppressClick) {
-      if (Math.abs(dx) < 9 || Math.abs(dx) < Math.abs(e.clientY - start.y)) return;
-      box.setPointerCapture(e.pointerId);
-      suppressClick = true;
-    }
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-      box.style.setProperty("--drag", Math.min(95, Math.max(-95, dx * .55)) + "px");
-  };
-  box.onpointercancel = box.onlostpointercapture = box.onpointerup = e => {
-    // Touch starts with implicit capture on the cover. Its release bubbles
-    // here when the section takes over, while the finger is still down.
-    if (e.type === "lostpointercapture" && e.target !== box) return;
-    if (start?.id !== e.pointerId) return;
-    const dx = e.clientX - start.x;
+
+  function reset() {
     start = null;
     box.style.removeProperty("--drag");
-    if (e.type === "pointerup" && suppressClick && Math.abs(dx) > 40) browse(-Math.sign(dx));
+  }
+
+  function begin(e, point) {
+    reset();
+    suppressClick = false;
+    if (e.target.closest(".actions, .pager")) return;
+    start = { x: point.clientX, y: point.clientY, pointer: e.pointerId ?? "touch" };
+  }
+
+  function move(e, point, end = false) {
+    const dx = point.clientX - start.x;
+    const dy = point.clientY - start.y;
+    if (!suppressClick) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 9) return;
+      if (Math.abs(dy) >= Math.abs(dx)) return reset();
+      if (!end && e.pointerType === "mouse") box.setPointerCapture(e.pointerId);
+      suppressClick = true;
+    }
+    if (e.cancelable) e.preventDefault();
+    if (end) {
+      if (Math.abs(dx) >= 36 && Math.abs(dx) > Math.abs(dy)) browse(-Math.sign(dx));
+    } else if (!reduced.matches) {
+      box.style.setProperty("--drag", Math.min(95, Math.max(-95, dx * .55)) + "px");
+    }
+  }
+
+  // A touchstart takes ownership from pointerdown. Never advance twice on
+  // devices that emit both. Leave scrolling, pinch zoom and taps alone.
+  box.addEventListener("touchstart", e => {
+    if (e.touches.length !== 1) return reset();
+    begin(e, e.touches[0]);
+  }, { passive: true });
+  box.addEventListener("touchmove", e => {
+    if (start?.pointer !== "touch") return;
+    if (e.touches.length !== 1) return reset();
+    move(e, e.touches[0]);
+  }, { passive: false });
+  box.addEventListener("touchend", e => {
+    if (start?.pointer !== "touch") return;
+    if (!e.touches.length) move(e, e.changedTouches[0], true);
+    reset();
+  }, { passive: false });
+  box.addEventListener("touchcancel", reset);
+
+  box.onpointerdown = e => {
+    if (!e.isPrimary) return reset();
+    if (e.pointerType === "touch" && start?.pointer === "touch") return;
+    if (e.button === 0) begin(e, e);
+  };
+  box.onpointermove = e => {
+    if (start?.pointer === e.pointerId) move(e, e);
+  };
+  box.onpointercancel = box.onlostpointercapture = box.onpointerup = e => {
+    if (start?.pointer !== e.pointerId) return;
+    if (e.type === "pointerup") move(e, e, true);
+    reset();
   };
   box.addEventListener("click", e => {
     if (e.detail && suppressClick) {
