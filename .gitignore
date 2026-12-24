@@ -7,6 +7,16 @@
 /GPR/ECG.mp3
 /GPR/Her.mp3
 /GPR/Her + ECG SFX.mp3
+
+# Local audio analysis and media-player caches
 *.asd
+AlbumArtSmall.jpg
+AlbumArt_{*}_Large.jpg
+AlbumArt_{*}_Small.jpg
+Folder.jpg
+Thumbs.db
+desktop.ini
+.DS_Store
+
 node_modules/
 .test/
