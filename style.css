@@ -58,7 +58,7 @@ nav svg { width: 19px }
 /* One static print per sleeve. New releases fall back to their catalog tint. */
 [data-release=gpr] { --scene: url(scenes/gpr.webp); --accent: #ff765e; --paper: #ffead0 }
 [data-release=destroy-create] { --scene: url(scenes/destroy-create.webp); --accent: #ffd178; --paper: #fff3cc }
-[data-release=electric] { --scene: url(scenes/electric.webp); --accent: #ff87b5 }
+[data-release=electric] { --scene: url(scenes/electric.webp); --accent: #ffda7c; --paper: #fff1d9 }
 [data-release=pc] { --scene: url(scenes/pc.webp); --accent: #bcf485 }
 [data-release=cute] { --scene: url(scenes/cute.webp); --accent: #ffb9e3 }
 [data-release=creations] { --scene: url(scenes/creations.webp); --accent: #ffa86d }
@@ -150,6 +150,7 @@ h1.short { font-size: clamp(88px, 8.15vw, 134px); line-height: .94; letter-spaci
 }
 .spinning .disc .label { animation-play-state: running }
 [data-release=gpr] .disc .label { animation-direction: reverse; background-color: #b73a29 }
+[data-release=electric] .disc .label { background-color: #eaae48 }
 .label::before { content: "A"; position: absolute; top: 10%; width: 100%; text-align: center; font: bold clamp(8px,1vw,15px) var(--mono); color: #130e0c }
 .label::after { content: "33 ⅓"; position: absolute; right: 7%; top: 48%; font: bold clamp(6px,.55vw,10px) var(--mono); color: #130e0c }
 
