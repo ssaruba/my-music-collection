@@ -55,24 +55,33 @@ nav svg { width: 19px }
 .channel svg { width: 22px }
 .channel span:last-child svg { width: 15px; margin-left: -5px }
 
-/* Light through the slats of a studio window, tinted by each sleeve. */
+/* One static print per sleeve. New releases fall back to their catalog tint. */
+[data-release=gpr] { --scene: url(scenes/gpr.webp); --accent: #ff765e; --paper: #ffead0 }
+[data-release=destroy-create] { --scene: url(scenes/destroy-create.webp); --accent: #ffd178; --paper: #fff3cc }
+[data-release=electric] { --scene: url(scenes/electric.webp); --accent: #ff87b5 }
+[data-release=pc] { --scene: url(scenes/pc.webp); --accent: #bcf485 }
+[data-release=cute] { --scene: url(scenes/cute.webp); --accent: #ffb9e3 }
+[data-release=creations] { --scene: url(scenes/creations.webp); --accent: #ffa86d }
+[data-release=home] { --scene: url(scenes/home.webp); --accent: #70fff3 }
+[data-release=leftovers] { --scene: url(scenes/leftovers.webp); --accent: #c9b9ff }
+[data-release=christmas] { --scene: url(scenes/christmas.webp); --accent: #f7ce8c }
 .atmosphere {
-  --light: color-mix(in srgb, var(--tint) 78%, #fff0c4);
   position: relative;
   isolation: isolate;
   border-bottom: 1px solid var(--line);
-  background: #111011;
+  background: color-mix(in srgb, var(--tint) 8%, #0c0c10);
+  overflow: clip;
 }
 .atmosphere::before {
   content: ""; position: absolute; inset: 0; z-index: -1;
-  background:
-    linear-gradient(90deg, #111011 2%, #111011ee 22%, transparent 64%),
-    linear-gradient(0deg, #0d0c0dc9, transparent 37%, #09090919),
-    linear-gradient(121deg, transparent 38%, #100e0e70 39% 42%, transparent 43% 46%,
-      #100e0e91 47% 48%, transparent 49% 56%, #100e0eaa 57% 60%,
-      transparent 61% 76%, #100e0e96 77% 79%, transparent 80% 85%, #100e0ea6 86%),
-    radial-gradient(ellipse 44% 125% at 73% 6%, var(--light), color-mix(in srgb, var(--tint) 43%, #151115) 56%, #111011 100%);
+  background: var(--scene, radial-gradient(ellipse at 70% 40%,var(--tint),transparent 80%)) 54% center / cover no-repeat;
+  mask-image: linear-gradient(90deg,#0002 0%, #0003 20%, #0004 37%,#000 55%);
 }
+.feature { touch-action: pan-y pinch-zoom }
+.feature h1,.intro .facts,.intro .subtitle { text-shadow: 0 1px 9px #0e090aae }
+.feature h1 { color: var(--paper, var(--ink)) }
+.browsing .intro,.browsing .sleeve { animation: arrive .48s cubic-bezier(.15,.7,.25,1) }
+@keyframes arrive { from { opacity: 0; transform: translateX(var(--entry)) } }
 .stage {
   display: grid;
   grid-template-columns: 51% 49%;
@@ -86,11 +95,12 @@ nav svg { width: 19px }
   display: flex; align-items: center; gap: 12px; color: var(--accent);
   font: bold 12px/1.3 var(--mono); letter-spacing: .16em; text-transform: uppercase;
 }
-.eyebrow::before { content: ""; width: 30px; height: 2px; background: currentColor }
+.eyebrow::before { content: ""; width: 29px; height: 12px; background: repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 4px) }
+.eyebrow span { opacity: .6 }
 h1,h2,h3,.song { overflow-wrap: anywhere; text-wrap: balance }
 h1 { margin: 21px 0 0 -.044em; font-size: clamp(40px, 4.65vw, 78px); font-weight: 760; line-height: 1.02; letter-spacing: -.066em }
 h1.short { font-size: clamp(88px, 8.15vw, 134px); line-height: .94; letter-spacing: -.052em; font-weight: 800 }
-.subtitle { margin-top: 5px; font-size: clamp(24px, 2.38vw, 42px); font-weight: 530; line-height: 1.16; letter-spacing: -.044em }
+.subtitle { margin-top: 6px; font: italic clamp(26px, 2.64vw, 46px)/1.16 Georgia, serif; letter-spacing: -.034em }
 .facts { color: #cfcac7; font-size: 15px; gap: 5px 0; flex-wrap: wrap; margin-top: 17px; overflow: hidden }
 .facts span { display: inline-flex; align-items: center; gap: .55em }
 .facts i { color: #b7aaa3; font: bold 1em var(--mono) }
@@ -102,15 +112,19 @@ h1.short { font-size: clamp(88px, 8.15vw, 134px); line-height: .94; letter-spaci
 .primary { background: var(--accent); color: #170d09; border-color: transparent; font-weight: 745 }
 .primary svg { width: 20px; margin-left: -3px }
 .pager { gap: 10px; font: 12px var(--mono); letter-spacing: .04em; color: var(--dim); margin-top: clamp(28px, 2.6vw, 46px) }
-.pager .icon,.copy { border: 1px solid #ffffff45; color: var(--ink); width: 36px; height: 36px }
-.pager svg { width: 17px }
-.pager span { color: white; margin-left: 11px }
-.pager b { font-weight: normal }
-.pager i { background: linear-gradient(90deg, var(--accent) var(--pct), #ffffff3d var(--pct)); width: 78px; height: 2px }
+.pager .icon,.copy { border: 1px solid #ffffff45; color: var(--ink); width: 40px; height: 40px }
+.pager svg { width: 19px }
+.strip { display: flex; width: min(25vw, 370px); height: 44px }
+.strip button { min-width: 0; flex: 1 }
+.strip img { width: min(78%,32px); aspect-ratio: 1; border-radius: 2px; opacity: .68; outline: 1px solid #fff4; transition: transform .24s, opacity .24s }
+.strip [aria-pressed=true] img { outline: 2px solid var(--accent); outline-offset: 2px; opacity: 1; transform: translateY(-4px) }
 .sleeve {
   grid-area: 1 / 2 / 3 / 3; width: min(64%, 388px); aspect-ratio: 1;
   position: relative; margin-left: 6%; margin-bottom: 2%;
   box-shadow: -8px 18px 25px #0008;
+  user-select: none; -webkit-user-select: none;
+  translate: var(--drag, 0) 0;
+  transition: translate .15s ease-out;
 }
 .sleeve img { width: 100%; height: 100%; position: absolute; border-radius: 3px; box-shadow: 0 0 0 1px #ffffff38, 6px 4px 14px #000a }
 .disc {
@@ -135,6 +149,7 @@ h1.short { font-size: clamp(88px, 8.15vw, 134px); line-height: .94; letter-spaci
   animation: turn 12s linear infinite paused;
 }
 .spinning .disc .label { animation-play-state: running }
+[data-release=gpr] .disc .label { animation-direction: reverse; background-color: #b73a29 }
 .label::before { content: "A"; position: absolute; top: 10%; width: 100%; text-align: center; font: bold clamp(8px,1vw,15px) var(--mono); color: #130e0c }
 .label::after { content: "33 ⅓"; position: absolute; right: 7%; top: 48%; font: bold clamp(6px,.55vw,10px) var(--mono); color: #130e0c }
 
@@ -169,7 +184,7 @@ article .facts { margin-top: 6px; font-size: 14px; color: var(--dim); gap: 3px 0
 .results h2 { margin: 36px 0 16px }
 
 /* Album pages */
-.detail::before { opacity: .34 }
+.detail::before { mask-image: linear-gradient(90deg,#000a,#0003 38%, #0003 68%,#000a) }
 .detail { padding: 14px 0 40px }
 .back { width: fit-content; gap: 5px; height: 44px; font-size: 15px; color: #ddd; margin-bottom: 16px }
 .album-info { display: grid; grid-template-columns: min(27%,310px) 1fr; gap: 5%; align-items: center }
@@ -186,7 +201,7 @@ article .facts { margin-top: 6px; font-size: 14px; color: var(--dim); gap: 3px 0
 .row .num,.row .track-state { grid-area: 1/1; justify-self: center }
 .row .track-state,.row[aria-current] .num { display: none }
 .row[aria-current] .track-state { display: block }
-.row[aria-current] { color: #ff8c56; background: #ff723414 }
+.row[aria-current] { color: var(--accent); background: color-mix(in srgb,var(--accent) 9%,transparent) }
 .row small { display: block; color: var(--dim) }
 .num,time,.format { font: 14px var(--mono); color: var(--dim) }
 .active,.icon[aria-pressed=true],.tracks h3 .active { color: var(--accent) }
@@ -230,7 +245,8 @@ input:active::-webkit-slider-thumb { transform: scale(1.35) }
 .dock .status,.notice { position: fixed; bottom: calc(var(--dock) + 10px); left: 50%; transform: translateX(-50%); width: max-content; max-width: 90%; z-index: 6 }
 dialog { background: #171718; color: var(--ink); overscroll-behavior: contain }
 dialog::backdrop { background: #000a }
-#listening { width: 100%; max-width: none; height: 100%; max-height: none; padding: env(safe-area-inset-top) 0 var(--bottom); background: radial-gradient(ellipse at 30% 15%, color-mix(in srgb,var(--tint) 32%,#0f0f10), transparent 75%),#101011 }
+#listening { width: 100%; max-width: none; height: 100%; max-height: none; padding: env(safe-area-inset-top) 0 var(--bottom);
+  background: linear-gradient(115deg,#100f1175,#0b0a0cdd 60%,#0b0a0cf5),var(--scene,linear-gradient(var(--tint),#101011)) center / cover,#101011 }
 #listening .wrap { max-width: 1100px }
 #listening .line { height: 80px }
 #listening .eyebrow::before { display: none }
@@ -259,7 +275,8 @@ dialog::backdrop { background: #000a }
 @media (hover:hover) {
   nav :is(a,button):hover,.back:hover,.album-name:hover,article a:hover { color: var(--accent) }
   .icon:enabled:hover,.row:hover,.pill:hover { background-color: #ffffff16 }
-  .primary:hover,.quick:enabled:hover { background: #ff915f }
+  .primary:hover,.quick:enabled:hover { background: color-mix(in srgb,var(--accent),white 23%) }
+  .strip button:hover img { opacity: 1; transform: translateY(-6px) scale(1.12) }
   .toggle:enabled:hover { background: #fff; transform: scale(1.06) }
   .sleeve:hover .disc { transform: translateX(4%) rotate(18deg) }
   .row:hover .num { display: none }
@@ -275,6 +292,9 @@ dialog::backdrop { background: #000a }
   .facts span + span::before { display: none }
   .grid .facts { column-gap: .6em }
   .stage { min-height: 400px }
+  .strip { width: 30vw }
+  .pager { gap: 7px }
+  .feature::before { mask-image: linear-gradient(90deg, #0002, #0003 39%, #000 61%) }
   .cards.grid { grid-template-columns: repeat(4,minmax(0,1fr)) }
   .dock { gap: 10px }
   .extras { gap: 3px }
@@ -308,7 +328,7 @@ dialog::backdrop { background: #000a }
   .stage { display: flex; flex-direction: column; padding: 28px 0 32px; text-align: center; position: relative; --size: min(48vw,248px) }
   .sleeve { order: -1; width: var(--size); margin: 0 calc(var(--size) * .48) 24px 0 }
   .intro { padding: 0; width: 100% }
-  .atmosphere::before { background-size: 162% 100%; background-position: right top; bottom: 38%; mask-image: linear-gradient(#000 40%,transparent 100%) }
+  .atmosphere::before { background-position: 64% 50%; height: min(82vw,410px); mask-image: linear-gradient(#000 40%,transparent 100%) }
   .eyebrow { font-size: 11px; gap: 9px; justify-content: center }
   .eyebrow::after,.eyebrow::before { content:""; width: 20px; background: currentColor; height: 1px }
   #listening .eyebrow::after { display:none }
@@ -318,9 +338,9 @@ dialog::backdrop { background: #000a }
   .intro .facts,.album-info .facts { align-items: center; font-size: 13px; margin-top: 12px }
   .actions { justify-content: center; margin-top: 21px; gap: 10px }
   .pill { padding-inline: 17px; gap: 6px }
-  .pager { position: absolute; width: 100%; top: calc(6px + var(--size) / 2); justify-content: space-between; margin: 0; font-size: 0; pointer-events: none }
-  .pager i,.pager span,.pager b { display: none }
-  .pager button.icon { height: 44px; width: 40px; border: none; background: #100e0f77; pointer-events: auto }
+  .pager { position: absolute; width: min(98vw, 490px); top: calc(6px + var(--size) / 2); justify-content: space-between; margin: 0; font-size: 0; pointer-events: none }
+  .strip { display: none }
+  .pager button.icon { height: 44px; width: 44px; border: none; background: #100e0f99; pointer-events: auto }
   .pager svg { width: 22px }
   .shelf { padding-top: 22px }
   h2 { font-size: 26px }
@@ -335,7 +355,7 @@ dialog::backdrop { background: #000a }
   .list article a { gap: 12px; padding-right: 52px }
   .list .quick { right: 0 }
   .detail { padding: 4px 0 28px }
-  .detail::before { opacity: .5 }
+  .detail::before { opacity: .68 }
   .back { margin: 4px 0 }
   .album-info { display: block; text-align: center }
   .album-info img { margin: 0 auto 21px; width: min(54vw, 26svh, 240px) }

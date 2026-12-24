@@ -21,6 +21,8 @@ Open [the local collection](http://127.0.0.1:8765/my-music-collection/) or [Dest
 
 ## Listening
 
+- Swipe across the featured sleeve, drag it with the mouse, use the arrows or pick a miniature cover to browse without changing playback.
+- On a jump, the player waits for playable data and a seekable range, then verifies the destination before restoring sound. If the browser drops the jump repeatedly or stalls for 15 seconds during playback, press Play to reload at the requested position.
 - Select a cover for the tracklist. **Play album** starts from the beginning in the original order. Select a song or chapter to jump there. Select the active row again to pause or resume.
 - When you skip while listening, the outgoing audio fades out over 100 ms. Multiple selections during that fade produce a single jump to the last selection. On Destroy&Create, manual jumps beyond Intro also fade in over 1.5 seconds. Hidden tabs and devices with fixed media volume skip these fades.
 - Tap the title or artwork in the bottom player to expand it. In Now Playing, select the artwork to return to the album. The queue icon shows playback order and highlights the current track.
@@ -31,6 +33,8 @@ Open [the local collection](http://127.0.0.1:8765/my-music-collection/) or [Dest
 ## Edit releases
 
 Edit [library.js](library.js) as UTF-8. Its `releases` array sets the order for the shelf and the featured carousel. Keep the first two positions for GPR and Destroy&Create. Album IDs are permanent URL fragments. Use unique lowercase letters, digits and hyphens. Keep IDs independent of audio versions.
+
+The catalog tint works on its own. For a custom backdrop, save a wide, static WebP in `scenes/<id>.webp` and add a matching `[data-release=…]` rule in [style.css](style.css). The current prints are 1800 × 700. Put important detail near the middle for the phone crop. Keep the accent light enough for text on dark backgrounds.
 
 For a new conventional release, put the cover and audio together in a repository folder. Copy an existing object such as `christmas` into `releases`. Set `id`, `title`, `folder`, `cover`, a six-digit `tint`, and the ordered `tracks`. Optional fields include `artist`, `period` and `description`. Each track uses this arrangement
 
@@ -63,6 +67,8 @@ ffmpeg -n -i "destroy&create/final.wav" -map_metadata -1 -codec:a libmp3lame -b:
 4. After confirming the replacement, archive the superseded web encode outside the repository so the published site includes only one master. Review ignored files with `git status --ignored --short`. Run the check below. If a longer master exceeds the limit, use a lower MP3 bitrate from the lossless source.
 
 ## Verify and publish after review
+
+Run `node tools/check-seeking.mjs` to simulate delayed and ignored seeks, retries, rapid skips, continuous playback, repeat and error cases without using the network or an audio device.
 
 From the repository root, run `node tools/check-library.mjs` (or `& $node tools/check-library.mjs` using the PowerShell variable above). It checks filenames against Git, timestamps, order and the combined working-tree size. If track counts or GPR ordering intentionally change, update those expectations in the check. The optional [browser checks](tools/check-playback.cjs) require Playwright and Google Chrome on the development machine. With the preview running, use `node tools/check-playback.cjs` in a second terminal where Playwright is available.
 

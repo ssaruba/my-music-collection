@@ -20,8 +20,7 @@ let dragging;
 let noticeTimer;
 
 function facts(a, compact = false) {
-  const tenths = Math.round(a.total * 10);
-  const runtime = a.master ? clock(Math.floor(tenths / 10)) + "." + tenths % 10 : clock(a.total);
+  const runtime = clock(a.total);
   const credit = [!compact && a.artist, a.period].filter(Boolean);
   const info = [!compact && a.type, !compact && a.master && a.chapters.length + " chapters",
     a.tracks.length + (a.tracks.length === 1 ? " track" : " tracks"), runtime].filter(Boolean);
@@ -38,29 +37,78 @@ function startButton(a) {
   return `<button class="pill primary" data-action="album" data-album="${a.id}">${icon("play")}Play album</button>`;
 }
 
-function feature() {
+function feature(direction = 0) {
   const a = albums[featured];
   const box = $(".feature");
   box.style.setProperty("--tint", a.tint);
+  box.classList.toggle("browsing", !!direction);
+  box.style.setProperty("--entry", direction * 72 + "px");
+  main.dataset.release = a.id;
   box.innerHTML = `<div class="wrap stage">
     <div class="intro">
-      <div class="eyebrow">Featured album</div>
+      <div class="eyebrow">From the vault <span>/</span> ${pad(featured + 1)}</div>
       ${title(a)}
       <div class="facts">${facts(a)}</div>
       <div class="actions">${startButton(a)}<a class="pill" href="#${a.id}">View album ${icon("arrow")}</a></div>
     </div>
-    <a class="sleeve" href="#${a.id}" aria-label="View ${escape(a.title)}">
+    <a class="sleeve" draggable="false" href="#${a.id}" aria-label="View ${escape(a.title)}">
       <div class="disc" aria-hidden="true"><div class="label"></div></div>
-      <img src="${a.cover}" fetchpriority="high" alt="">
+      <img src="${a.cover}" draggable="false" fetchpriority="high" alt="">
     </a>
     <div class="pager">
       ${button("back", "left", "Previous featured album")}
+      <div class="strip">${albums.map((item, i) => `<button data-action="feature" data-index="${i}"
+        aria-pressed="${i === featured}" aria-label="Feature ${escape(item.title)}" title="${escape(item.title)}">
+        <img src="${item.cover}" loading="lazy" decoding="async" alt=""></button>`).join("")}</div>
       ${button("forward", "right", "Next featured album")}
-      <span>${pad(featured + 1)}</span>
-      <i style="--pct:${100 * (featured + 1) / albums.length}%"></i><b>${pad(albums.length)}</b>
     </div>
   </div>`;
   syncRecord();
+}
+
+function browse(delta) {
+  if (!delta) return;
+  featured = (featured + delta + albums.length) % albums.length;
+  feature(Math.sign(delta));
+}
+
+// Keep native vertical scrolling and link taps. Only take over a horizontal drag.
+function enableSwipe(box) {
+  let start, suppressClick = false;
+  box.onpointerdown = e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    suppressClick = false;
+    start = null;
+    if (e.target.closest(".actions, .pager")) return;
+    start = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  };
+  box.onpointermove = e => {
+    if (start?.id !== e.pointerId) return;
+    const dx = e.clientX - start.x;
+    if (!suppressClick) {
+      if (Math.abs(dx) < 9 || Math.abs(dx) < Math.abs(e.clientY - start.y)) return;
+      box.setPointerCapture(e.pointerId);
+      suppressClick = true;
+    }
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+      box.style.setProperty("--drag", Math.min(95, Math.max(-95, dx * .55)) + "px");
+  };
+  box.onpointercancel = box.onlostpointercapture = box.onpointerup = e => {
+    // Touch starts with implicit capture on the cover. Its release bubbles
+    // here when the section takes over, while the finger is still down.
+    if (e.type === "lostpointercapture" && e.target !== box) return;
+    if (start?.id !== e.pointerId) return;
+    const dx = e.clientX - start.x;
+    start = null;
+    box.style.removeProperty("--drag");
+    if (e.type === "pointerup" && suppressClick && Math.abs(dx) > 40) browse(-Math.sign(dx));
+  };
+  box.addEventListener("click", e => {
+    if (e.detail && suppressClick) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
 }
 
 // Only the small paper label rotates. Stop when the artwork isn't visible.
@@ -90,6 +138,7 @@ function collection() {
       <div class="results"></div>
     </section>`;
   feature();
+  enableSwipe($(".feature"));
   observer.observe($(".feature"));
   $(".search input").oninput = filter;
   filter();
@@ -125,6 +174,7 @@ function row(a, index, showAlbum = false) {
 }
 
 function details(a) {
+  main.dataset.release = a.id;
   observer.disconnect();
   inView = false;
   main.innerHTML = `<section class="detail atmosphere" style="--tint:${a.tint}">
@@ -243,7 +293,7 @@ function label(el, text, symbol) {
 }
 
 function render() {
-  const { album, track, playing, audio, shuffle, repeat } = player;
+  const { album, track, playing, shuffle, repeat } = player;
   syncRecord();
   for (const img of all(".art")) if (img.getAttribute("src") !== album.cover) img.src = album.cover;
   for (const el of all(".song")) el.textContent = track.title;
@@ -254,7 +304,10 @@ function render() {
   $(".section-name").textContent = track.chapter || "";
   $(".overall").hidden = !album.master;
   $(".format").textContent = track.src.split(".").pop().toUpperCase();
-  listening.style.setProperty("--tint", album.tint);
+  if (listening.dataset.release !== album.id) {
+    listening.dataset.release = $(".dock").dataset.release = queue.dataset.release = album.id;
+    listening.style.setProperty("--tint", album.tint);
+  }
   for (const el of all(".toggle")) label(el, playing ? "Pause" : "Play", playing ? "pause" : "play");
   for (const el of all("[data-action=shuffle]")) {
     el.disabled = !!album.master;
@@ -268,7 +321,7 @@ function render() {
     el.classList.toggle("active", repeat !== "off");
     el.classList.toggle("one", repeat === "track");
   }
-  const muted = audio.muted || !player.volume;
+  const muted = player.muted || !player.volume;
   for (const el of all("[data-action=mute]")) label(el, muted ? "Unmute" : "Mute", muted ? "muted" : "volume");
   for (const el of all("[data-range=volume]")) setRange(el, muted ? 0 : player.volume, 1);
   if (queue.open && $(".order").source !== player.order) renderQueue();
@@ -320,7 +373,7 @@ function notice(text) {
 function mute() {
   if (player.volume === 0) player.setVolume(1);
   else {
-    player.audio.muted = !player.audio.muted;
+    player.setMuted(!player.muted);
     render();
   }
 }
@@ -333,9 +386,12 @@ document.addEventListener("click", async event => {
   switch (action) {
     case "back":
     case "forward":
-      featured = (featured + (action === "back" ? -1 : 1) + albums.length) % albums.length;
-      feature();
+      browse(action === "back" ? -1 : 1);
       $(`[data-action=${action}]`).focus({ preventScroll: true });
+      break;
+    case "feature":
+      browse(Number(index) - featured);
+      $('.strip [aria-pressed="true"]').focus({ preventScroll: true });
       break;
     case "grid":
     case "list": layout = action; filter(); break;

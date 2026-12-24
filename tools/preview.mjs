@@ -7,6 +7,7 @@ import { albums } from "../catalog.js";
 const prefix = "/my-music-collection/";
 const allowed = new Set(["index.html", "style.css", "mark.svg",
   "dm-sans-latin-wght-normal.woff2", "app.js", "icons.js", "catalog.js", "library.js", "player.js",
+  ...albums.map(a => "scenes/" + a.id + ".webp"),
   ...albums.flatMap(a => [a.cover, ...a.tracks.map(t => t.src)].map(decodeURIComponent))]);
 const types = { js: "text/javascript", css: "text/css", html: "text/html", woff2: "font/woff2",
   svg: "image/svg+xml", webp: "image/webp", jpg: "image/jpeg", png: "image/png",

@@ -2,6 +2,7 @@ import { atTime, duration } from "./catalog.js";
 
 const clamp = (n, end) => Math.min(end, Math.max(0, n));
 const skipFadeMs = 100;
+const seekTimeoutMs = 15000;
 const smooth = x => x * x * (3 - 2 * x);
 
 export class Player extends EventTarget {
@@ -9,6 +10,7 @@ export class Player extends EventTarget {
   shuffle = false;
   volume = 1;
   gain = 1;
+  muted = false;
   pending = null;
   message = "";
   request = 0;
@@ -32,17 +34,19 @@ export class Player extends EventTarget {
         if (this.album.master) this.album.total = audio.duration;
         else this.track.duration = audio.duration;
       }
-      if (this.pending !== null) {
-        const to = this.pending;
-        this.pending = null;
-        audio.currentTime = to;
-      }
+      // Changing currentTime in loadedmetadata can disable seeking in WebKit
+      // (bug 261512). Wait for playable data and a usable time range instead.
       this.update();
     });
+    for (const event of ["loadeddata", "canplay", "progress"]) {
+      on(event, () => this.checkSeek());
+    }
     on("timeupdate", () => this.tick());
     on("seeked", () => { this.tick(); this.update(); });
     on("waiting", () => { if (!audio.paused) this.status("Buffering…"); });
     on("playing", () => {
+      this.checkSeek();
+      if (this.pending !== null || this.failed) return;
       if (this.fadeStart != null) this.runFade();
       this.status("");
     });
@@ -57,7 +61,7 @@ export class Player extends EventTarget {
     on("ended", () => {
       if (!audio.ended) return;
       if (this.switching) this.finishSwitch();
-      else this.advance();
+      else if (this.pending === null) this.advance();
     });
     on("error", () => {
       if (!audio.error) return;
@@ -97,17 +101,26 @@ export class Player extends EventTarget {
     this.update();
   }
 
-  error() {
+  error(message = "Audio unavailable or unsupported. Press play to retry or skip ahead.") {
     this.failed = true;
+    this.retryPosition = this.pending;
+    this.audio.pause();
+    this.clearSeek();
     this.stopFade();
-    this.status("Audio unavailable or unsupported. Press play to retry or skip ahead.");
+    this.status(message);
   }
 
   play() {
     if (this.switching) return;
     if (!this.started || this.failed || this.completed) {
-      this.select(this.album, this.completed ? this.order[0] : this.index);
+      this.select(this.album, this.completed ? this.order[0] : this.index,
+        { position: this.failed ? this.retryPosition : undefined });
       return;
+    }
+    if (this.pending !== null) {
+      this.seekDeadline = performance.now() + seekTimeoutMs;
+      this.checkSeek();
+      if (this.failed) return;
     }
     const token = ++this.request;
     this.audio.play().catch(error => {
@@ -141,6 +154,7 @@ export class Player extends EventTarget {
     this.started = true;
     this.completed = false;
     this.pending = position ?? this.track.start;
+    clearTimeout(this.seekTimer);
     this.manual = manual;
 
     // Further taps change the destination, never restart the outgoing ramp.
@@ -166,30 +180,79 @@ export class Player extends EventTarget {
     this.switching = null;
     const { audio, track, album, pending: target } = this;
     const reload = this.failed || audio.error || audio.getAttribute("src") !== track.src;
-    const fadeIn = this.manual && album.master && this.index > 0 && album.fade &&
-      this.canAdjust && !document.hidden;
     this.failed = false;
     this.stopFade(false);
     // Silence the previous material before touching the decoder. Never briefly
     // restore full volume between an interrupted fade and the following jump.
-    if (fadeIn) this.fade(target);
+    this.message = resume && (reload || audio.readyState < 3) ? "Loading…" : "";
+    if (this.manual && album.master && this.index > 0) this.fade(target);
     if (reload) audio.src = track.src;
-    if (audio.readyState) {
-      this.pending = null;
-      audio.currentTime = target;
-    } else if (!target) this.pending = null;
-    if (!fadeIn && this.gain !== 1) {
+    if (reload && !target) this.clearSeek();
+    else this.queueSeek(target);
+    if (this.fadeStart == null && this.gain !== 1) {
       this.gain = 1;
       this.applyVolume();
     }
-    this.message = resume && audio.readyState < 3 ? "Loading…" : "";
     if (resume && (reload || audio.paused)) this.play();
     else this.update();
+  }
+
+  // Keep the intended track selected until the decoder has actually landed.
+  // A new tap replaces the outstanding target, including during buffering.
+  queueSeek(target) {
+    this.pending = target;
+    this.seekAttempts = 0;
+    this.seekDeadline = performance.now() + seekTimeoutMs;
+    this.audio.muted = true;
+    if (this.audio.readyState < 2 && !this.audio.paused) this.message = "Loading…";
+    this.checkSeek();
+  }
+
+  clearSeek() {
+    clearTimeout(this.seekTimer);
+    this.pending = null;
+    this.audio.muted = this.muted;
+  }
+
+  checkSeek() {
+    if (this.pending === null || this.switching || this.failed) return;
+    const { audio, pending: target } = this;
+    const now = performance.now();
+    clearTimeout(this.seekTimer);
+    if (!audio.seeking && audio.readyState >= 2 && this.seekAttempts &&
+        Math.abs(audio.currentTime - target) < .6) {
+      this.clearSeek();
+      if (this.fadeStart != null && !audio.paused) this.runFade();
+      this.status("");
+      return;
+    }
+    if (now >= this.seekDeadline) {
+      if (!audio.paused || audio.ended) this.error("Couldn’t reach this position. Press play to reload and retry.");
+      return;
+    }
+    if (!audio.paused && !this.message && this.seekDeadline - now < seekTimeoutMs - 700) this.status("Seeking…");
+    if (!audio.seeking && audio.readyState >= 2 &&
+        (!this.seekAttempts || now - this.lastSeek >= 500)) {
+      const ranges = audio.seekable;
+      for (let i = 0; i < ranges.length; i++) {
+        if (target < ranges.start(i) || target > ranges.end(i)) continue;
+        if (this.seekAttempts >= 3) {
+          this.error("The jump didn’t work. Press play to reload this track.");
+          return;
+        }
+        this.seekAttempts++;
+        this.lastSeek = now;
+        try { audio.currentTime = target; } catch { /* Range changed while buffering. */ }
+        break;
+      }
+    }
+    this.seekTimer = setTimeout(() => this.checkSeek(), 200);
   }
 
   // This is the only natural boundary path. Never touch playback for a title change.
   tick() {
     const { audio, album } = this;
+    if (this.pending !== null) this.checkSeek();
     if (!audio.readyState || audio.seeking || this.pending !== null || this.failed) return;
     if (album.master && !audio.ended) {
       const index = atTime(album, audio.currentTime);
@@ -218,8 +281,7 @@ export class Player extends EventTarget {
       this.select(this.album, this.index, { position: target, manual: false });
       return;
     }
-    if (this.audio.readyState) this.audio.currentTime = target;
-    else this.pending = target;
+    this.queueSeek(target);
     this.update();
   }
 
@@ -273,9 +335,14 @@ export class Player extends EventTarget {
 
   setVolume(value) {
     this.volume = clamp(value, 1);
-    this.audio.muted = false;
+    this.setMuted(false);
     this.applyVolume();
     this.update();
+  }
+
+  setMuted(muted) {
+    this.muted = muted;
+    if (this.pending === null || this.switching) this.audio.muted = muted;
   }
 
   applyVolume() {
@@ -298,7 +365,7 @@ export class Player extends EventTarget {
     this.fadeStart = start;
     this.gain = 0;
     this.applyVolume();
-    if (this.playing) this.runFade();
+    if (this.playing && this.pending === null) this.runFade();
   }
 
   runFade() {
